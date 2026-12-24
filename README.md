@@ -1,15 +1,15 @@
 <div align="center">
 
-# 💗 I-LOVE-YOU
+# 💗 canvas-heart-animation
 
 **基于原生 HTML5 Canvas 的纯静态浪漫粒子动画网页**
 
-[![Deploy static content to Pages](https://github.com/Noah-Wei/I-LOVE-YOU/actions/workflows/deploy.yml/badge.svg)](https://github.com/Noah-Wei/I-LOVE-YOU/actions/workflows/deploy.yml)
-[![GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-f584b7?logo=githubpages&logoColor=white)](https://noah-wei.github.io/I-LOVE-YOU/)
+[![Deploy static content to Pages](https://github.com/Noah-Wei/canvas-heart-animation/actions/workflows/deploy.yml/badge.svg)](https://github.com/Noah-Wei/canvas-heart-animation/actions/workflows/deploy.yml)
+[![GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-f584b7?logo=githubpages&logoColor=white)](https://noah-wei.github.io/canvas-heart-animation/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen.svg)](#项目亮点)
 
-👉 **[点击在线体验 Live Demo](https://noah-wei.github.io/I-LOVE-YOU/)** 👈
+👉 **[点击在线体验 Live Demo](https://noah-wei.github.io/canvas-heart-animation/)** 👈
 
 </div>
 
@@ -17,11 +17,11 @@
 
 ## 项目简介
 
-**I-LOVE-YOU** 是一个零依赖、开箱即用的纯静态网页动画项目，使用原生 **HTML5 Canvas + CSS + JavaScript** 实现。页面将背景字符雨、倒计时文字粒子与跳动爱心粒子串联为完整的浪漫视觉流程，适用于表白、纪念日或生日祝福场景，也可直接 Fork 后定制为个人专属页面并免费托管在 GitHub Pages 上。
+**canvas-heart-animation** 是一个零依赖、开箱即用的纯静态网页动画项目，使用原生 **HTML5 Canvas + CSS + JavaScript** 实现。页面将背景字符雨、倒计时文字粒子与跳动爱心粒子串联为完整的浪漫视觉流程，适用于表白、纪念日或生日祝福场景，也可直接 Fork 后定制为个人专属页面并免费托管在 GitHub Pages 上。
 
 ## 效果预览
 
-![I-LOVE-YOU 页面效果预览](./docs/preview.png)
+![canvas-heart-animation 页面效果预览](./docs/preview.png)
 
 ## 项目亮点
 
@@ -47,7 +47,7 @@
 ## 目录结构
 
 ```text
-I-LOVE-YOU/
+canvas-heart-animation/
 ├── .github/
 │   └── workflows/
 │       └── deploy.yml    # GitHub Pages 自动部署工作流
@@ -74,8 +74,8 @@ I-LOVE-YOU/
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/Noah-Wei/I-LOVE-YOU.git
-cd I-LOVE-YOU
+git clone https://github.com/Noah-Wei/canvas-heart-animation.git
+cd canvas-heart-animation
 
 # 2. 使用 Python 3 启动本地服务（任选其一）
 python3 -m http.server 8000
