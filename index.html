@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
     <meta name="description" content="零依赖原生 HTML5 Canvas 浪漫粒子动画网页：融合字符雨、粒子倒计时与跳动爱心特效，开箱即用。" />
     <title>I love you</title>
+    <!-- 内联粉色爱心 SVG 图标，避免静态部署时出现 /favicon.ico 404 请求 -->
     <link
         rel="icon"
         type="image/svg+xml"
@@ -13,15 +15,20 @@
     <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-    <canvas id="canvas"></canvas>
+    <!-- 第 1 层（底层）：全屏粉色字符雨背景画布 -->
+    <canvas id="canvas" aria-hidden="true"></canvas>
 
-    <div id="child" style="display: none;">
+    <!-- 第 2 层（中层）：倒计时结束后启动的中心爱心粒子画布 -->
+    <canvas id="pinkboard" aria-hidden="true"></canvas>
+
+    <!-- 第 3 层（中前景）：倒计时结束后渐显的居中祝福语与署名 -->
+    <div id="child" aria-live="polite">
         <h4>💗永远为你着迷💗</h4>
-        <h4>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Noah</h4>
+        <h4>Noah</h4>
     </div>
 
-    <canvas id="pinkboard"></canvas>
-    <canvas id="countdownCanvas"></canvas>
+    <!-- 第 4 层（顶层）：开场倒计时与祝福词粒子动画画布，播放完毕后自动隐藏 -->
+    <canvas id="countdownCanvas" aria-hidden="true"></canvas>
 
     <script src="./js/main.js"></script>
 </body>

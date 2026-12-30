@@ -1,47 +1,85 @@
+/* ==========================================================================
+   canvas-heart-animation 全局样式与多层画布布局
+   ========================================================================== */
+
+/* 1. 全局重置：全屏纯黑背景，隐藏滚动条并防止移动端误触高亮 */
 html,
 body {
+    width: 100%;
     height: 100%;
-    padding: 0;
     margin: 0;
+    padding: 0;
     overflow: hidden;
-    background: rgb(0, 0, 0);
+    background-color: #000000;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
+/* 2. 画布通用定位：三层 Canvas 均铺满视口并按 z-index 叠放 */
 canvas {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     display: block;
     width: 100%;
     height: 100%;
+    pointer-events: none;
 }
 
+/* 第 1 层：粉色字符雨背景 */
 #canvas {
     z-index: 1;
 }
 
+/* 第 2 层：中心跳动爱心粒子 */
 #pinkboard {
     z-index: 2;
 }
 
+/* 第 3 层：爱心中央的祝福语容器（初始透明隐藏，倒计时结束后平滑渐显） */
 #child {
     position: fixed;
     top: 50%;
     left: 50%;
     z-index: 3;
-    margin-top: -75px;
-    margin-left: -100px;
+    width: max-content;
+    max-width: 88vw;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    /* 垂直方向微调至 -54%，使文案恰好落在爱心上半部最宽阔的视觉中心 */
+    transform: translate(-50%, -54%) scale(0.96);
+    transition:
+        opacity 1.2s ease,
+        transform 1.2s ease,
+        visibility 1.2s ease;
 }
 
+/* 倒计时结束后由 JS 添加该类名，触发祝福语渐显与轻微放大动效 */
+#child.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -54%) scale(1);
+}
+
+/* 祝福语与署名字体排版：采用楷体风格并支持桌面端/移动端自适应字号 */
 h4 {
-    font-family: "STKaiti", "KaiTi", "Kaiti SC", serif;
-    font-size: 40px;
+    margin: 0;
+    font-family: "STKaiti", "KaiTi", "Kaiti SC", "DFKai-SB", serif;
+    font-size: clamp(22px, 5.2vw, 40px);
+    line-height: 1.35;
+    letter-spacing: 0.04em;
     color: #f584b7;
-    position: relative;
-    top: -70px;
-    left: -65px;
+    text-shadow: 0 0 12px rgba(245, 132, 183, 0.45);
 }
 
+/* 多行祝福语（如主文案与署名）之间的自适应垂直间距 */
+#child h4 + h4 {
+    margin-top: 1.15em;
+}
+
+/* 第 4 层：开场倒计时文字粒子画布（位于最顶层，播放完毕后隐藏） */
 #countdownCanvas {
     z-index: 10;
 }

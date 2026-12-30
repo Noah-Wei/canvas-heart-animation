@@ -28,9 +28,10 @@
 - **零依赖纯静态**：无需 Node.js、构建工具或第三方 CDN，双击 `index.html` 即可运行。
 - **三重动态视觉衔接**：`I LOVE U` 字符雨背景 + 粒子倒计时文案 + 动态爱心粒子与中心寄语无缝过渡。
 - **性能与细节优化**：
-  - 倒计时结束后自动停止倒计时渲染循环，避免后台空转。
-  - 使用对象池（`ParticlePool`）复用爱心粒子，并对帧间隔 `deltaTime` 做上限保护，防止切换标签页返回时卡顿。
-  - 支持窗口尺寸变化实时自适应，并内置内联 SVG 图标避免 `/favicon.ico` 404 报错。
+  - 全链路基于 `requestAnimationFrame` 驱动（后台标签页自动休眠省电），倒计时结束后自动释放倒计时渲染循环。
+  - 倒计时发光粒子与迷你爱心均采用**离屏 Canvas 精灵预渲染**，避免每帧逐粒子计算 `shadowBlur` 带来的性能开销。
+  - 环形粒子对象池（`ParticlePool`）实现 `O(1)` 复用与零 GC 抖动，结合帧率无关 `deltaTime` 归一化与浮点发射累加器，在 60Hz / 120Hz / 144Hz 屏幕上动画节奏完全一致。
+  - 支持高清屏（Retina / HiDPI）像素比适配与移动端窄屏字号、粒子密度、爱心尺寸自动缩放，并内置内联 SVG 图标避免 `/favicon.ico` 404 报错。
 - **自动部署**：内置标准 GitHub Actions 工作流，推送到 `main` 分支后自动部署至 GitHub Pages。
 
 ## 动画流程与实现原理
@@ -39,10 +40,10 @@
 
 | 图层 / 元素 | 视觉效果 | 核心实现 |
 | :--- | :--- | :--- |
-| `#canvas` | 粉色 `I LOVE U` 字符雨背景 | 按列维护下落坐标 `drops`，周期性绘制半透明黑色蒙层实现渐隐拖尾 |
-| `#countdownCanvas` | 倒计时与祝福文字粒子动画 | 离屏 Canvas 绘制文字并用 `getImageData()` 采样像素点，经历 **汇聚（forming）→ 停留（holding）→ 发散（dispersing）** 三阶段 |
-| `#pinkboard` | 中心粉色爱心粒子动效 | 基于心形参数方程 `pointOnHeart(t)` 生成发射路径，配合离屏心形精灵与 `ParticlePool` 对象池持续渲染 |
-| `#child` | 倒计时结束后的专属祝福语 | 倒计时完成后淡出 `#countdownCanvas` 并展示居中寄语与署名 |
+| `#canvas` | 粉色 `I LOVE U` 字符雨背景 | `requestAnimationFrame` 节流驱动，按列维护下落坐标 `drops`，叠加半透明黑色蒙层形成渐隐拖尾 |
+| `#countdownCanvas` | 倒计时与祝福文字粒子动画 | 离屏 Canvas 采样文字像素点，结合预渲染发光精灵经历 **汇聚（forming）→ 停留（holding）→ 发散（dispersing）** 三阶段 |
+| `#pinkboard` | 中心粉色爱心粒子动效 | 基于心形参数方程 `pointOnHeart(t)` 生成发射路径，配合高清离屏心形精灵与 `ParticlePool` 环形对象池持续渲染 |
+| `#child` | 倒计时结束后的专属祝福语 | 倒计时完成后隐藏 `#countdownCanvas`，并通过 CSS 过渡平滑渐显居中寄语与署名 |
 
 ## 目录结构
 
@@ -87,37 +88,50 @@ python3 -m http.server 8000
 
 ## 自定义配置指南
 
-所有文案与样式均集中在少量位置，修改后刷新页面即可生效：
+所有可定制参数已集中收拢至 [`js/main.js`](./js/main.js) 顶部的 `CONFIG` 配置对象与 [`index.html`](./index.html) 中，修改后刷新页面即可生效：
 
-### 1. 修改倒计时与字符雨文字
+### 1. 修改字符雨、倒计时文案与粒子参数
 
-编辑 [`js/main.js`](./js/main.js)：
+编辑 [`js/main.js`](./js/main.js) 顶部的 `CONFIG` 对象：
 
 ```js
-// 背景字符雨内容
-var rainTexts = 'I LOVE U'.split('');
-
-// 倒计时粒子依次展示的文字
-var countdownTexts = ['3', '2', '1', '小爱同学', '生日快乐', '我喜欢你'];
+var CONFIG = {
+    rain: {
+        text: 'I LOVE U',        // 背景字符雨内容
+        color: '#f584b7',        // 字符雨颜色
+        // ...
+    },
+    countdown: {
+        // 倒计时依次展示的文字（设为空数组 [] 可跳过倒计时直接展示爱心）
+        texts: ['3', '2', '1', '小爱同学', '生日快乐', '我喜欢你'],
+        color: '#f584b7',        // 倒计时文字粒子颜色
+        holdDuration: 1.0,       // 每组文字成型后的停留秒数
+        // ...
+    },
+    heart: {
+        particleCount: 500,      // 爱心粒子数量
+        duration: 2.0,           // 粒子生命周期（秒）
+        color: '#ea80b0',        // 爱心粒子颜色
+        // ...
+    }
+};
 ```
-
-如需调整粒子外观，可修改同文件中的 `particleSize`、`particleDensity` 以及 `initPinkboard()` 内的 `settings.particles` 参数（粒子总数、持续时间、发射速度与尺寸）。
 
 ### 2. 修改中心祝福语与署名
 
-编辑 [`index.html`](./index.html) 中的 `#child` 容器：
+编辑 [`index.html`](./index.html) 中的 `#child` 容器（样式会自动水平与垂直居中，无需手动敲空格对齐）：
 
 ```html
-<div id="child" style="display: none;">
+<div id="child" aria-live="polite">
     <h4>💗永远为你着迷💗</h4>
-    <h4>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Noah</h4>
+    <h4>Noah</h4>
 </div>
 ```
 
-### 3. 修改配色与字体
+### 3. 修改文字字体与配色
 
-- 文字字体、字号与颜色：编辑 [`css/style.css`](./css/style.css) 中的 `h4` 样式（默认配色 `#f584b7`）。
-- 粒子颜色：编辑 [`js/main.js`](./js/main.js) 中的 `#f584b7`（字符雨与倒计时粒子）及 `#ea80b0`（爱心粒子）。
+- 祝福语字体、自适应字号与发光阴影：编辑 [`css/style.css`](./css/style.css) 中的 `h4` 样式（默认配色 `#f584b7`）。
+- 各层粒子配色：修改 [`js/main.js`](./js/main.js) 顶部 `CONFIG` 中的 `rain.color`、`countdown.color` 与 `heart.color`。
 
 ## Fork 并部署属于你的页面
 
